@@ -1,0 +1,50 @@
+---
+import Base from '../../layouts/Base.astro';
+import WorkCard from '../../components/WorkCard.astro';
+import { getImage } from '../../utils/images.js';
+import { absolute, url } from '../../utils/url.js';
+import { paragraphs, plain } from '../../utils/text.js';
+import { allSeries, worksOfSeries } from '../../utils/works.js';
+
+export function getStaticPaths() {
+  return allSeries.map((s) => ({ params: { slug: s.slug }, props: { series: s } }));
+}
+const { series } = Astro.props;
+const items = worksOfSeries(series.slug);
+const heading = series.title_en ? `${series.title} / ${series.title_en}` : series.title;
+const descFull = `${series.title}: serie di ${items.length} opere di Giulia Desogus${series.year ? ' (' + series.year + ')' : ''}. ` + plain(series.desc_it);
+// la descrizione per Google non supera ~155 caratteri: si taglia a fine parola
+const desc = descFull.length > 158 ? descFull.slice(0, 155).replace(/[\s,;:.–-]+\S*$/, '') + '…' : descFull;
+
+const collection = {
+  '@type': 'CollectionPage',
+  name: heading,
+  url: absolute(`serie/${series.slug}/`),
+  description: plain(series.desc_it),
+  author: { '@id': absolute('') + '#person' },
+  hasPart: items.map((w) => ({ '@type': 'VisualArtwork', name: w.title, url: absolute(`opere/${w.slug}/`) })),
+};
+---
+<Base
+  title={`${heading} – serie | Giulia Desogus`}
+  description={desc}
+  path={`serie/${series.slug}/`}
+  section="works"
+  pageId="series"
+  image={getImage(items[0].images[0])}
+  jsonld={[collection]}
+>
+  <section class="page" aria-label={heading}>
+    <nav class="breadcrumb" aria-label="Percorso">
+      <a href={url('')}>Home</a><span aria-hidden="true">/</span><a href={url('serie/')}>Serie</a><span aria-hidden="true">/</span>{series.title}
+    </nav>
+    <div class="series-intro">
+      <h1>{heading}</h1>
+      {paragraphs(series.desc_it).map((h) => <p set:html={h} />)}
+      {paragraphs(series.desc_en).map((h) => <p class="en" set:html={h} />)}
+    </div>
+    <div class="gallery-grid">
+      {items.map((w, i) => <WorkCard work={w} eager={i < 3} />)}
+    </div>
+  </section>
+</Base>

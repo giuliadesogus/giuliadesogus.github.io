@@ -1,0 +1,28 @@
+---
+import { Image } from 'astro:assets';
+import { getImage } from '../utils/images.js';
+import { url } from '../utils/url.js';
+
+const { series, count, cover } = Astro.props;
+const img = getImage(cover.images[0]);
+const heading = series.title_en ? `${series.title} / ${series.title_en}` : series.title;
+const countLabel = count === 1 ? '1 opera / work' : `${count} opere / works`;
+const meta = [countLabel, series.year].filter(Boolean).join(' · ');
+---
+<a class="series-card" href={url(`serie/${series.slug}/`)} aria-label={`${heading} – ${meta}`}>
+  <div class="series-card-img">
+    <Image
+      src={img}
+      alt={cover.alt}
+      widths={[400, 640, 900]}
+      sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 33vw"
+      format="webp"
+      quality={78}
+      loading="lazy"
+    />
+  </div>
+  <div class="series-card-text">
+    <h2>{heading}</h2>
+    <p>{meta}</p>
+  </div>
+</a>

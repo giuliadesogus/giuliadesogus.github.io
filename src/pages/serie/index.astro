@@ -1,0 +1,45 @@
+---
+import Base from '../../layouts/Base.astro';
+import SeriesCard from '../../components/SeriesCard.astro';
+import FilterBar from '../../components/FilterBar.astro';
+import { getImage } from '../../utils/images.js';
+import { absolute } from '../../utils/url.js';
+import { allSeries, allWorks, worksOfSeries } from '../../utils/works.js';
+
+// solo le serie che hanno almeno un'opera; la copertina e' la prima opera
+// (oppure l'opera indicata nel campo "cover" di series.json)
+const list = allSeries
+  .map((s) => {
+    const items = worksOfSeries(s.slug);
+    const cover = items.find((w) => w.slug === s.cover) || items[0];
+    return { series: s, count: items.length, cover };
+  })
+  .filter((x) => x.count > 0);
+
+const collection = {
+  '@type': 'CollectionPage',
+  name: 'Serie / Series – Giulia Desogus',
+  url: absolute('serie/'),
+  author: { '@id': absolute('') + '#person' },
+  hasPart: list.map((x) => ({ '@type': 'CollectionPage', name: x.series.title, url: absolute(`serie/${x.series.slug}/`) })),
+};
+---
+<Base
+  title="Serie di opere | Giulia Desogus – Artista Visiva e Incisore"
+  description={`Serie di opere di Giulia Desogus: ${list.map((x) => x.series.title).join(', ')}. Cicli di incisioni e disegni a inchiostro.`}
+  path="serie/"
+  section="works"
+  pageId="series-index"
+  image={list.length ? getImage(list[0].cover.images[0]) : undefined}
+  jsonld={[collection]}
+>
+  <section class="page" aria-label="Serie / Series">
+    <h1 class="sr-only">Serie / Series – Giulia Desogus</h1>
+
+    <FilterBar active="series" />
+
+    <div class="series-grid">
+      {list.map((x) => <SeriesCard series={x.series} count={x.count} cover={x.cover} />)}
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../utils/url.js';
+---
+<Base title="Pagina non trovata | Giulia Desogus" description="Pagina non trovata." path="404/" noindex={true} pageId="404">
+  <section class="page" aria-label="Pagina non trovata">
+    <div class="about-content">
+      <h1>Pagina non trovata / Page not found</h1>
+      <p>La pagina che cerchi non esiste o è stata spostata. <a href={url('opere/')} style="color:#fff;text-decoration:underline;">Vai alle opere</a> oppure <a href={url('')} style="color:#fff;text-decoration:underline;">torna alla home</a>.</p>
+    </div>
+  </section>
+</Base>

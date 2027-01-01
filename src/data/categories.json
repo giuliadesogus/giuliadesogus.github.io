@@ -1,0 +1,32 @@
+[
+  {
+    "key": "ink",
+    "slug": "inchiostro",
+    "label_it": "Inchiostro",
+    "label_en": "Inks",
+    "title": "Disegni a inchiostro | Giulia Desogus – Artista Visiva e Incisore",
+    "description": "Disegni a inchiostro su carta di Giulia Desogus, artista visiva e incisore: tutte le opere della categoria.",
+    "intro_it": "Disegni a inchiostro su carta.",
+    "intro_en": "Ink drawings on paper."
+  },
+  {
+    "key": "printmaking",
+    "slug": "incisione",
+    "label_it": "Incisione",
+    "label_en": "Printmaking",
+    "title": "Incisioni e stampe d'arte | Giulia Desogus – Artista Visiva e Incisore",
+    "description": "Incisioni di Giulia Desogus: acquaforte, puntasecca e stampa a secco su carta, in serie e come opere singole.",
+    "intro_it": "Incisioni e stampe d'arte: acquaforte, puntasecca, stampa a secco.",
+    "intro_en": "Etchings and fine-art prints: etching, drypoint, dry embossing."
+  },
+  {
+    "key": "artistbook",
+    "slug": "libri-d-artista",
+    "label_it": "Libri d'artista",
+    "label_en": "Artist's Books",
+    "title": "Libri d'artista | Giulia Desogus – Artista Visiva e Incisore",
+    "description": "Libri d'artista di Giulia Desogus, con stampe e incisioni originali.",
+    "intro_it": "Libri d'artista con stampe e incisioni originali.",
+    "intro_en": "Artist's books with original prints and etchings."
+  }
+]

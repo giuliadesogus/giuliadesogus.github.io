@@ -1,0 +1,64 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../utils/url.js';
+const email = 'giulia.desogus.studio@gmail.com';
+---
+<Base
+  title="Contatti | Giulia Desogus – Artista Visiva e Incisore"
+  description="Contatta Giulia Desogus per informazioni sulle opere, collaborazioni o richieste: scrivi direttamente via email."
+  path="contatti/"
+  section="contacts"
+  pageId="contacts"
+>
+  <section class="page" aria-label="Contatti / Contact">
+    <div class="about-content" style="max-width: 600px;">
+      <div class="lang-section text-it" style="margin-bottom: 10px;">
+        <h1>Contatti</h1>
+        <p>Per maggiori informazioni sulle opere, collaborazioni o per lasciare un messaggio, scrivimi a:</p>
+        <p style="margin: 18px 0;"><a class="contact-email" href={`mailto:${email}`}>{email}</a></p>
+      </div>
+
+      <div class="lang-section text-en" style="margin-bottom: 25px;">
+        <p style="color: #a0a0a0; font-size: 0.95rem;">If you would like to request information about the artworks, collaborations, or leave a message, please write to the address above.</p>
+      </div>
+
+      <div class="contact-actions">
+        <a class="submit-btn contact-btn" href={`mailto:${email}`}>Scrivimi / Write to me</a>
+        <button type="button" class="submit-btn contact-btn contact-btn-alt" id="copy-email" data-email={email}>Copia indirizzo / Copy address</button>
+      </div>
+      <p id="copy-status" class="contact-status" role="status" aria-live="polite"></p>
+
+      <p class="form-note" style="font-size: 0.8rem; color: #a0a0a0; line-height: 1.5; margin: 25px 0 0 0;">
+        I messaggi ricevuti sono utilizzati esclusivamente per risponderti. Per maggiori dettagli, consulta l'<a href={url('privacy/')} style="color: #fff; text-decoration: underline;">Informativa Privacy</a>.<br />
+        <span style="font-size: 0.75rem; color: #888;">Messages received are used solely to reply to you. For more details, please read the <a href={url('privacy/')} style="color: #fff; text-decoration: underline;">Privacy Policy</a>.</span>
+      </p>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var btn = document.getElementById('copy-email');
+      var status = document.getElementById('copy-status');
+      if (!btn) return;
+      function done(ok) {
+        status.textContent = ok ? 'Indirizzo copiato / Address copied' : 'Copia non riuscita: seleziona l\u2019indirizzo qui sopra / Copy failed: select the address above';
+        setTimeout(function () { status.textContent = ''; }, 4000);
+      }
+      btn.addEventListener('click', function () {
+        var text = btn.getAttribute('data-email');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+        } else {
+          try {
+            var t = document.createElement('textarea');
+            t.value = text; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+            document.body.appendChild(t); t.select();
+            var ok = document.execCommand('copy');
+            document.body.removeChild(t);
+            done(ok);
+          } catch (e) { done(false); }
+        }
+      });
+    })();
+  </script>
+</Base>

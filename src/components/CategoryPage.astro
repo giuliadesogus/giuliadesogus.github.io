@@ -1,0 +1,53 @@
+---
+import Base from '../layouts/Base.astro';
+import WorkCard from './WorkCard.astro';
+import FilterBar from './FilterBar.astro';
+import categories from '../data/categories.json';
+import { allWorks } from '../utils/works.js';
+import { getImage } from '../utils/images.js';
+import { absolute } from '../utils/url.js';
+
+const { cat } = Astro.props;
+const c = categories.find((x) => x.key === cat);
+const items = allWorks.filter((w) => w.categories.includes(cat));
+const pagePath = `opere/${c.slug}/`;
+
+const collection = {
+  '@type': 'CollectionPage',
+  name: `${c.label_it} / ${c.label_en} – Giulia Desogus`,
+  url: absolute(pagePath),
+  author: { '@id': absolute('') + '#person' },
+  hasPart: items.map((w) => ({ '@type': 'VisualArtwork', name: w.title, url: absolute(`opere/${w.slug}/`) })),
+};
+const breadcrumb = {
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: absolute('') },
+    { '@type': 'ListItem', position: 2, name: 'Opere', item: absolute('opere/') },
+    { '@type': 'ListItem', position: 3, name: c.label_it, item: absolute(pagePath) },
+  ],
+};
+const count = items.length === 1 ? '1 opera / work' : `${items.length} opere / works`;
+---
+<Base
+  title={c.title}
+  description={c.description}
+  path={pagePath}
+  section="works"
+  pageId="category"
+  image={items.length ? getImage(items[0].images[0]) : undefined}
+  noindex={items.length === 0}
+  jsonld={[collection, breadcrumb]}
+>
+  <section class="page" aria-label={`${c.label_it} / ${c.label_en}`}>
+    <h1 class="sr-only">{c.label_it} / {c.label_en} – Giulia Desogus</h1>
+
+    <FilterBar active={cat} />
+
+    <p class="category-intro">{c.intro_it} <span class="en">{c.intro_en}</span> <span class="count">{count}</span></p>
+
+    <div class="gallery-grid">
+      {items.map((w, i) => <WorkCard work={w} eager={i < 4} />)}
+    </div>
+  </section>
+</Base>

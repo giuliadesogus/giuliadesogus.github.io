@@ -1,0 +1,81 @@
+---
+import Base from '../layouts/Base.astro';
+import { absolute } from '../utils/url.js';
+
+const exhibitions = [
+  { '@type': 'ExhibitionEvent', name: 'Premio Start', startDate: '2026',
+    location: { '@type': 'Place', name: 'Cagliari, Italia' },
+    organizer: { '@type': 'Person', name: 'Roberta Vanali' } },
+  { '@type': 'ExhibitionEvent', name: 'Creature di Carta', startDate: '2026',
+    location: { '@type': 'Place', name: 'Accademia Albertina di Torino, Italia' } },
+];
+---
+<Base
+  title="Biografia e Curriculum | Giulia Desogus – Artista Visiva e Incisore"
+  description="Biografia e curriculum di Giulia Desogus, artista visiva e incisore: formazione a Firenze e Torino, mostre e pubblicazioni."
+  path="biografia/"
+  section="about"
+  pageId="about"
+  jsonld={exhibitions}
+>
+  <section class="page" aria-label="About / Biografia">
+            <div class="about-content">
+                <div class="lang-section text-it">
+                    <h1>Biografia</h1>
+                    <p>Giulia Desogus nasce nel 2000 e cresce ad Abbasanta (OR, Italia). 
+                    Successivamente al conseguimento del diploma al liceo 
+                    artistico C. Contini ad Oristano, si trasferisce a Firenze per 
+                    frequentare la scuola di Pittura dell’Accademia di Belle Arti 
+                    di Firenze; nel 2023 conclude il percorso con lode. Oggi vive 
+                    a Torino e frequenta il corso magistrale in Grafica d’Arte 
+                    all’Accademia Albertina di Belle Arti.</p>
+                    
+                    <h3 class="cv-title">Curriculum Vitae</h3>
+                    <ul class="cv-list">
+                        <li><strong>2026</strong> - "Premio Start", a cura di Roberta Vanali, Cagliari</li>
+                        <li><strong>2026</strong> - "Creature di Carta", Co-autrice per la serie di Libri d’Artista. Progetto sviluppato collettivamente all’interno della manifestazione “ARWE”. Esemplari inclusi nella raccolta di Libri d’Artista dell’Accademia Albertina di Torino, a cura di Sonia Gavazza, Francesca Torelli ed Elena Ribero, Torino</li>
+                        <li><strong>2026</strong> - "Accademie in Dialogo", a cura di Laboratorio Xilografico Dettori e Fondazione Elisabetta Viarengo E.T.S., Porto Torres</li>
+                        <li><strong>2026</strong> - "Non Perdiamoci di Vista", a cura di Laboratorio Xilografico Dettori e Fondazione Elisabetta Viarengo E.T.S., Porto Torres</li>
+                        <li><strong>2026</strong> - "Non Perdiamoci di Vista", a cura di Antonella Cinelli, Pieve di Cento</li>
+                        <li><strong>2025</strong> - "Premio Ilaria Ciardi", a cura dell'Accademia di Belle Arti di Ravenna, Ravenna</li>
+                        <li><strong>2025</strong> - "Non Perdiamoci di Vista", a cura di Antonella Cinelli, Bentivoglio</li>
+                        <li><strong>2025</strong> - "Macchiato V - Respiri", a cura di Macchiato Celebratio Arts, Melle</li>
+                        <li><strong>2025</strong> - "Labirinto", a cura di A Testa Alta E.T.S., Street Levels Gallery, Firenze</li>
+                        <li><strong>2023</strong> - Pubblicazione "Artemisia Gentileschi. Digital Review", edizione a cura di Anna Maria Salvatore, Accademia di Belle Arti di Firenze, Quorum Edizioni, ISBN: 979 1281199071, Firenze</li>
+                        <li><strong>2022</strong> - "Biennale della Tecnologia. Principi: costruire per le generazioni", a cura di Paratissima, Torino</li>
+                        <li><strong>2022</strong> - "Art Not War", a cura di Loredana Remolo, Lucca</li>
+                        <li><strong>2022</strong> - "Un racconto tutto per sé", Vincitrice Concorso Nazionale di illustrazione, a cura di Centro Bibliotecario di Ateneo dell'università degli Studi di Salerno, Salerno</li>
+                    </ul>
+                </div>
+
+                <hr style="border: 0; border-top: 1px solid #2a2a2a; margin: 40px 0;">
+
+                <div class="lang-section text-en">
+                    <h2>Biography</h2>
+                    <p>Giulia Desogus was born in 2000 and grew up in Abbasanta (OR, Italy). 
+                    After graduating from the C. Contini Art High School in Oristano, 
+                    she moved to Florence to attend the School of Painting at the Academy of Fine Arts of Florence, 
+                    completing her degree with honors (cum laude) in 2023. 
+                    She currently lives in Torino, where she is pursuing a Master’s degree in Printmaking and Graphic Arts at the Albertina Academy of Fine Arts.</p>
+                    
+                    <h3 class="cv-title">Curriculum Vitae</h3>
+                    <ul class="cv-list">
+                        <li><strong>2026</strong> - "Premio Start", curated by Roberta Vanali, Cagliari</li>
+                        <li><strong>2026</strong> - "Creature di Carta", Co-author for the Artist's Books series. Project collectively developed within the framework of the 'ARWE' festival. Copies included in the Artist's Books collection of the Albertina Academy of Fine Arts in Turin, curated by Sonia Gavazza, Francesca Torelli, and Elena Ribero, Turin</li>
+                        <li><strong>2026</strong> - "Accademie in Dialogo", curated by Laboratorio Xilografico Dettori and Fondazione Elisabetta Viarengo E.T.S., Porto Torres</li>
+                        <li><strong>2026</strong> - "Non Perdiamoci di Vista", curated by Laboratorio Xilografico Dettori and Fondazione Elisabetta Viarengo E.T.S., Porto Torres</li>
+                        <li><strong>2026</strong> - "Non Perdiamoci di Vista", curated by Antonella Cinelli, Pieve di Cento</li>
+                        <li><strong>2025</strong> - "Premio Ilaria Ciardi", curated by the Academy of Fine Arts of Ravenna, Ravenna</li>
+                        <li><strong>2025</strong> - "Non Perdiamoci di Vista", curated by Antonella Cinelli, Bentivoglio</li>
+                        <li><strong>2025</strong> - "Macchiato V - Respiri", curated by Macchiato Celebratio Arts, Melle</li>
+                        <li><strong>2025</strong> - "Labirinto", curated by A Testa Alta E.T.S., Street Levels Gallery, Florence</li>
+                        <li><strong>2023</strong> - Publication "Artemisia Gentileschi. Digital Review", edition curated by Anna Maria Salvatore, Academy of Fine Arts of Florence, Quorum Edizioni, ISBN: 979 1281199071, Florence</li>
+                        <li><strong>2022</strong> - "Biennale della Tecnologia. Principi: costruire per le generazioni", curated by Paratissima, Turin</li>
+                        <li><strong>2022</strong> - "Art Not War", curated by Loredana Remolo, Lucca</li>
+                        <li><strong>2022</strong> - "Un racconto tutto per sé", Winner of the National Illustration Contest, curated by the University Library Advisory Board of the University of Salerno, Salerno</li>
+                    </ul>
+                </div>
+            </div>
+        
+  </section>
+</Base>

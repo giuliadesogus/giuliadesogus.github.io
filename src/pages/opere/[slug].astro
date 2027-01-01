@@ -1,0 +1,239 @@
+---
+import { Image, getImage as optimize } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import { getImage } from '../../utils/images.js';
+import { url, absolute } from '../../utils/url.js';
+import { paragraphs, plain } from '../../utils/text.js';
+import categoriesData from '../../data/categories.json';
+import { allWorks, altFor, detailsLine, categoryLabel, getSeries } from '../../utils/works.js';
+
+export function getStaticPaths() {
+  return allWorks.map((work, i) => ({
+    params: { slug: work.slug },
+    props: { work, prev: allWorks[i - 1], next: allWorks[i + 1] },
+  }));
+}
+
+const { work, prev, next } = Astro.props;
+const imgs = work.images.map((p) => getImage(p));
+const series = getSeries(work.series);
+
+// Titolo e descrizione per Google (unici per ogni opera)
+const catName = (categoryLabel[work.categories[0]] || { it: '' }).it;
+const tech = work.technique_it || catName;
+// nel titolo per Google la tecnica troppo lunga viene sostituita dal nome della categoria
+const techShort = tech.length > 35 ? catName || tech : tech;
+const sameTitle = allWorks.filter((w) => w.title === work.title).length > 1;   // es. piu' "Senza Titolo"
+const titleMeta = [techShort, sameTitle ? work.size : '', work.year].filter(Boolean).join(', ');
+// seo_title in works.json (facoltativo) permette di scrivere a mano il titolo per Google
+const fullTitle = `${work.title} – ${titleMeta} | Giulia Desogus`;
+// se il titolo supera ~70 caratteri Google lo taglia: in quel caso tolgo il nome dal fondo
+const pageTitle = work.seo_title || (fullTitle.length > 70 ? `${work.title} – ${titleMeta}` : fullTitle);
+
+const meta = [tech, work.size, work.year].filter(Boolean).join(', ');
+const seriesPart = series ? ` Dalla serie «${series.title}».` : '';
+let templated = `${work.title} – ${meta}. Opera di Giulia Desogus, artista visiva e incisore.${seriesPart}`;
+if (templated.length > 160) templated = templated.replace(seriesPart, '');
+if (templated.length > 160) templated = `${work.title} – ${[techShort, work.size, work.year].filter(Boolean).join(', ')}. Opera di Giulia Desogus, artista visiva e incisore.${seriesPart}`;
+// se l'opera ha un testo suo, e' quello (accorciato) la descrizione per Google
+function shorten(t, max) {
+  if (t.length <= max) return t;
+  const cut = t.slice(0, max);
+  return cut.slice(0, Math.max(cut.lastIndexOf(' '), 60)).replace(/[ ,;:.–-]+$/, '') + '…';
+}
+const ownText = plain(work.desc_it || '');
+const pageDesc = ownText.length >= 60 ? shorten(ownText, 158) : templated;
+
+// Dati strutturati dell'opera
+const [h, w] = (work.size.match(/^([\d,]+)x([\d,]+)/) || []).slice(1).map((n) => n.replace(',', '.') + ' cm');
+const mainImage = await optimize({ src: imgs[0], width: 1200, format: 'jpeg', quality: 80 });
+const artwork = {
+  '@type': 'VisualArtwork',
+  '@id': absolute(`opere/${work.slug}/`) + '#opera',
+  name: work.title,
+  url: absolute(`opere/${work.slug}/`),
+  image: new URL(mainImage.src, import.meta.env.SITE).href,
+  creator: { '@id': absolute('') + '#person' },
+  artform: { ink: 'Drawing', printmaking: 'Print', artistbook: 'Artist book' }[work.categories[0]] || 'Print',
+  dateCreated: work.year,
+  ...(tech && { artMedium: [work.technique_it, work.technique_en].filter(Boolean).join(' / ') }),
+  ...(h && w && { height: h, width: w }),
+  ...((work.desc_it || series?.desc_it) && { description: plain(work.desc_it || series.desc_it) }),
+};
+const breadcrumb = {
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: absolute('') },
+    { '@type': 'ListItem', position: 2, name: 'Opere', item: absolute('opere/') },
+    { '@type': 'ListItem', position: 3, name: work.title, item: absolute(`opere/${work.slug}/`) },
+  ],
+};
+
+// versione grande per lo zoom
+const zoomUrls = await Promise.all(
+  imgs.map(async (im) => (await optimize({ src: im, width: 2000, format: 'webp', quality: 82 })).src)
+);
+---
+<Base
+  title={pageTitle}
+  description={pageDesc}
+  path={`opere/${work.slug}/`}
+  section="works"
+  pageId="work"
+  image={imgs[0]}
+  jsonld={[artwork, breadcrumb]}
+>
+  <article class="page work" aria-label={work.title}>
+    <nav class="breadcrumb" aria-label="Percorso">
+      <a href={url('')}>Home</a><span aria-hidden="true">/</span><a href={url('opere/')}>Opere</a><span aria-hidden="true">/</span>{work.title}
+    </nav>
+
+    <h1>{work.title}</h1>
+    <p class="work-meta">{detailsLine(work)}</p>
+    <p class="work-series">Categoria / Category: {work.categories.map((k, i) => {
+      const c = categoriesData.find((x) => x.key === k);
+      return c ? <>{i > 0 && ', '}<a href={url(`opere/${c.slug}/`)}>{c.label_it} / {c.label_en}</a></> : null;
+    })}</p>
+    {series && (
+      <p class="work-series">Serie / Series: <a href={url(`serie/${work.series}/`)}>{series.title_en ? `${series.title} / ${series.title_en}` : series.title}</a></p>
+    )}
+
+    <div class="carousel" data-count={imgs.length} aria-roledescription="carosello" aria-label={`Immagini di ${work.title}`}>
+      <div class="carousel-track" tabindex="-1">
+        {imgs.map((im, i) => (
+          <div class="carousel-slide" role="group" aria-roledescription="diapositiva" aria-label={`${i + 1} di ${imgs.length}`}>
+            <button type="button" class="zoom-trigger" data-full={zoomUrls[i]} data-alt={altFor(work, i)} aria-label={`Ingrandisci: ${altFor(work, i)}`}>
+              <Image
+                src={im}
+                alt={altFor(work, i)}
+                widths={[640, 900, 1200, 1800]}
+                sizes="(max-width: 900px) 100vw, 900px"
+                format="webp"
+                quality={82}
+                loading={i === 0 ? 'eager' : 'lazy'}
+                fetchpriority={i === 0 ? 'high' : 'auto'}
+              />
+            </button>
+          </div>
+        ))}
+      </div>
+      {imgs.length > 1 && (
+        <>
+          <button type="button" class="carousel-btn prev" aria-label="Immagine precedente">&#10094;</button>
+          <button type="button" class="carousel-btn next" aria-label="Immagine successiva">&#10095;</button>
+          <div class="carousel-footer">
+            <div class="carousel-dots">
+              {imgs.map((_, i) => <button type="button" class="carousel-dot" aria-label={`Vai all'immagine ${i + 1}`}></button>)}
+            </div>
+            <span class="carousel-count" aria-live="polite">1 / {imgs.length}</span>
+          </div>
+        </>
+      )}
+    </div>
+
+    {(work.desc_it || work.desc_en) && (
+      <div class="work-text">
+        {paragraphs(work.desc_it).map((h) => <p set:html={h} />)}
+        {paragraphs(work.desc_en).map((h) => <p class="en" set:html={h} />)}
+      </div>
+    )}
+
+    <nav class="work-nav" aria-label="Altre opere">
+      {prev ? <a class="prev" href={url(`opere/${prev.slug}/`)} rel="prev">← {prev.title}</a> : <span />}
+      {next && <a class="next" href={url(`opere/${next.slug}/`)} rel="next">{next.title} →</a>}
+    </nav>
+  </article>
+
+  <div id="zoom" class="lightbox" role="dialog" aria-modal="true" aria-label="Immagine ingrandita" aria-hidden="true">
+    <button type="button" class="close-btn" aria-label="Chiudi">&times;</button>
+    {imgs.length > 1 && (
+      <>
+        <button type="button" class="lightbox-nav lightbox-prev" aria-label="Immagine precedente">&#10094;</button>
+        <button type="button" class="lightbox-nav lightbox-next" aria-label="Immagine successiva">&#10095;</button>
+      </>
+    )}
+    <img id="zoom-img" src="" alt="" />
+  </div>
+</Base>
+
+<script>
+  const carousel = document.querySelector<HTMLElement>('.carousel');
+  const track = carousel?.querySelector<HTMLElement>('.carousel-track');
+  const triggers = Array.from(document.querySelectorAll<HTMLElement>('.zoom-trigger'));
+  const dots = Array.from(document.querySelectorAll<HTMLElement>('.carousel-dot'));
+  const counter = document.querySelector<HTMLElement>('.carousel-count');
+  const total = triggers.length;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let index = 0;
+
+  function updateUI() {
+    dots.forEach((d, i) => {
+      d.classList.toggle('active', i === index);
+      if (i === index) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current');
+    });
+    if (counter) counter.textContent = `${index + 1} / ${total}`;
+  }
+
+  function goTo(i: number, smooth = true) {
+    index = (i + total) % total;
+    if (track) track.scrollTo({ left: index * track.clientWidth, behavior: smooth && !reduceMotion ? 'smooth' : 'auto' });
+    updateUI();
+  }
+
+  if (track && total > 1) {
+    carousel!.querySelector('.carousel-btn.prev')?.addEventListener('click', () => goTo(index - 1));
+    carousel!.querySelector('.carousel-btn.next')?.addEventListener('click', () => goTo(index + 1));
+    dots.forEach((d, i) => d.addEventListener('click', () => goTo(i)));
+    // scorrimento con il dito / trackpad: aggiorna pallini e contatore
+    track.addEventListener('scroll', () => {
+      const i = Math.round(track.scrollLeft / track.clientWidth);
+      if (i !== index && i >= 0 && i < total) { index = i; updateUI(); }
+    }, { passive: true });
+    window.addEventListener('resize', () => goTo(index, false));
+    updateUI();
+  }
+
+  // ----- zoom a schermo intero -----
+  const zoom = document.getElementById('zoom')!;
+  const zoomImg = document.getElementById('zoom-img') as HTMLImageElement;
+  let lastFocus: HTMLElement | null = null;
+  const zoomOpen = () => zoom.classList.contains('active');
+
+  function showZoom(i: number) {
+    const t = triggers[i];
+    zoomImg.src = t.dataset.full || '';
+    zoomImg.alt = t.dataset.alt || '';
+  }
+  function openZoom(i: number) {
+    lastFocus = triggers[i];
+    showZoom(i);
+    zoom.classList.add('active');
+    zoom.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    (zoom.querySelector('.close-btn') as HTMLElement).focus();
+  }
+  function closeZoom() {
+    zoom.classList.remove('active');
+    zoom.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    zoomImg.src = '';
+    lastFocus?.focus();
+  }
+  function stepZoom(d: number) {
+    goTo(index + d, false);      // tiene allineato anche il carosello sotto
+    showZoom(index);
+  }
+
+  triggers.forEach((t, i) => t.addEventListener('click', () => { index = i; updateUI(); openZoom(i); }));
+  zoom.addEventListener('click', closeZoom);
+  zoom.querySelector('.lightbox-prev')?.addEventListener('click', (e) => { e.stopPropagation(); stepZoom(-1); });
+  zoom.querySelector('.lightbox-next')?.addEventListener('click', (e) => { e.stopPropagation(); stepZoom(1); });
+
+  // tastiera: frecce per scorrere, Esc per chiudere
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && zoomOpen()) { closeZoom(); return; }
+    if (total < 2) return;
+    if (e.key === 'ArrowRight') { zoomOpen() ? stepZoom(1) : goTo(index + 1); }
+    if (e.key === 'ArrowLeft') { zoomOpen() ? stepZoom(-1) : goTo(index - 1); }
+  });
+</script>

@@ -1,0 +1,36 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { getImage } from '../utils/images.js';
+import { url } from '../utils/url.js';
+import { allWorks } from '../utils/works.js';
+
+const hero = getImage("L'Annunciazione2.webp");
+// descrizione della foto: la stessa scritta nell'opera in works.json
+const heroAlt = allWorks.find((w) => w.images.includes("L'Annunciazione2.webp"))?.alt || "L'Annunciazione – Giulia Desogus";
+---
+<Base
+  title="Giulia Desogus | Artista Visiva e Incisore"
+  description="Opere e progetti di Giulia Desogus, artista e incisore: serie incise ad acquaforte, disegni a penna e inchiostro e ultime mostre collettive."
+  path=""
+  pageId="home"
+  image={hero}
+>
+  <section class="page" aria-label="Home">
+    <h1 class="sr-only">Giulia Desogus – Artista visiva e incisore / Visual artist and printmaker</h1>
+    <div class="home-grid">
+      <a class="home-image-wrapper" href={url('opere/')} aria-label="Entra nella galleria delle opere"
+         style="width:100%;max-width:900px;">
+        <Image
+          src={hero}
+          alt={heroAlt}
+          widths={[600, 900, 1200]}
+          sizes="(max-width: 900px) 100vw, 900px"
+          format="webp"
+          loading="eager"
+          fetchpriority="high"
+        />
+      </a>
+    </div>
+  </section>
+</Base>
